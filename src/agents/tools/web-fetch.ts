@@ -272,6 +272,8 @@ type WebFetchRuntimeParams = {
   userAgent: string;
   readabilityEnabled: boolean;
   ssrfPolicy?: {
+    dangerouslyAllowPrivateNetwork?: boolean;
+    allowPrivateNetwork?: boolean;
     allowRfc2544BenchmarkRange?: boolean;
   };
   lookupFn?: LookupFn;
@@ -387,9 +389,12 @@ async function maybeFetchProviderWebFetchPayload(
 }
 
 async function runWebFetch(params: WebFetchRuntimeParams): Promise<Record<string, unknown>> {
+  const allowPrivateNetwork =
+    params.ssrfPolicy?.dangerouslyAllowPrivateNetwork === true ||
+    params.ssrfPolicy?.allowPrivateNetwork === true;
   const allowRfc2544BenchmarkRange = params.ssrfPolicy?.allowRfc2544BenchmarkRange === true;
   const cacheKey = normalizeCacheKey(
-    `fetch:${params.url}:${params.extractMode}:${params.maxChars}${allowRfc2544BenchmarkRange ? ":allow-rfc2544" : ""}`,
+    `fetch:${params.url}:${params.extractMode}:${params.maxChars}${allowPrivateNetwork ? ":allow-private" : ""}${allowRfc2544BenchmarkRange ? ":allow-rfc2544" : ""}`,
   );
   const cached = readCache(FETCH_CACHE, cacheKey);
   if (cached) {
@@ -417,7 +422,13 @@ async function runWebFetch(params: WebFetchRuntimeParams): Promise<Record<string
       maxRedirects: params.maxRedirects,
       timeoutSeconds: params.timeoutSeconds,
       lookupFn: params.lookupFn,
-      policy: allowRfc2544BenchmarkRange ? { allowRfc2544BenchmarkRange } : undefined,
+      policy:
+        allowPrivateNetwork || allowRfc2544BenchmarkRange
+          ? {
+              ...(allowPrivateNetwork ? { allowPrivateNetwork: true } : {}),
+              ...(allowRfc2544BenchmarkRange ? { allowRfc2544BenchmarkRange: true } : {}),
+            }
+          : undefined,
       init: {
         headers: {
           Accept: "text/markdown, text/html;q=0.9, */*;q=0.1",

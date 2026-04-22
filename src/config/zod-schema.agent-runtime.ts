@@ -350,6 +350,8 @@ export const ToolsWebFetchSchema = z
     readability: z.boolean().optional(),
     ssrfPolicy: z
       .object({
+        dangerouslyAllowPrivateNetwork: z.boolean().optional(),
+        allowPrivateNetwork: z.boolean().optional(),
         allowRfc2544BenchmarkRange: z.boolean().optional(),
       })
       .strict()

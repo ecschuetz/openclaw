@@ -294,6 +294,7 @@ describe("config schema", () => {
       web: {
         fetch: {
           ssrfPolicy: {
+            dangerouslyAllowPrivateNetwork: true,
             allowRfc2544BenchmarkRange: true,
           },
         },
@@ -301,6 +302,7 @@ describe("config schema", () => {
     });
 
     expect(parsed?.web?.fetch?.ssrfPolicy).toEqual({
+      dangerouslyAllowPrivateNetwork: true,
       allowRfc2544BenchmarkRange: true,
     });
   });

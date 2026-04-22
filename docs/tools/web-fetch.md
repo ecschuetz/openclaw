@@ -70,6 +70,9 @@ await web_fetch({ url: "https://example.com/article" });
         maxRedirects: 3,
         readability: true, // use Readability extraction
         userAgent: "Mozilla/5.0 ...", // override User-Agent
+        ssrfPolicy: {
+          dangerouslyAllowPrivateNetwork: true, // only for trusted local/internal targets
+        },
       },
     },
   },
@@ -135,7 +138,10 @@ Current runtime behavior:
 - `maxChars` is clamped to `tools.web.fetch.maxCharsCap`
 - Response body is capped at `maxResponseBytes` before parsing; oversized
   responses are truncated with a warning
-- Private/internal hostnames are blocked
+- Private/internal hostnames are blocked by default
+- For trusted local-network deployments only, `tools.web.fetch.ssrfPolicy.dangerouslyAllowPrivateNetwork: true`
+  permits `web_fetch` to reach private/internal targets such as LAN services,
+  localhost, Tailscale, or container-internal hostnames
 - Redirects are checked and limited by `maxRedirects`
 - `web_fetch` is best-effort -- some sites need the [Web Browser](/tools/browser)
 

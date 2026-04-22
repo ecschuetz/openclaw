@@ -554,6 +554,10 @@ export type ToolsConfig = {
       readability?: boolean;
       /** SSRF policy configuration for web_fetch. */
       ssrfPolicy?: {
+        /** Dangerous opt-in for trusted local-network fetch targets such as LAN services, Tailscale services, or internal container hostnames. */
+        dangerouslyAllowPrivateNetwork?: boolean;
+        /** @deprecated Legacy alias for dangerouslyAllowPrivateNetwork. */
+        allowPrivateNetwork?: boolean;
         /** Allow RFC 2544 benchmark range IPs (198.18.0.0/15) for fake-IP proxy compatibility (e.g., Clash TUN mode, Surge). */
         allowRfc2544BenchmarkRange?: boolean;
       };
